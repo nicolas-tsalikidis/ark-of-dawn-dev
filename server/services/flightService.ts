@@ -15,7 +15,7 @@ export interface Flight {
 export async function getAllFlights(): Promise<Flight[]> {
   try {
     const data: Flight[] = await sql`
-      SELECT * FROM flights ORDER BY departure_time
+      SELECT * FROM flights ORDER BY departure_date, departure_time
     `;
     return data;
   } catch (error) {

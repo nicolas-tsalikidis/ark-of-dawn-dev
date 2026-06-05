@@ -5,6 +5,11 @@
     <h1 class="fw-bold">Decks & Locaties</h1>
     <p class="text-muted">Overzicht van alle decks per vlucht</p>
   </div>
+  <div class="col-auto">
+    <a href="/decks/new" class="btn btn-primary">
+      <i class="bi bi-plus-lg"></i> Nieuw deck
+    </a>
+  </div>
 </div>
 
 <div class="card">
@@ -16,6 +21,7 @@
           <th>Deck naam</th>
           <th>Vlucht</th>
           <th>Aantal stoelen</th>
+          <th>Acties</th>
         </tr>
       </thead>
       <tbody>
@@ -25,12 +31,24 @@
               <td class="text-muted"><%= deck.id %></td>
               <td><strong><%= deck.name %></strong></td>
               <td><%= deck.flight_name %></td>
-              <td>10</td>
+              <td><%= deck.seat_count || 0 %></td>
+              <td>
+                <a href="/decks/<%= deck.id %>/edit" class="btn btn-sm btn-outline-light me-1">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form action="/decks/<%= deck.id %>/delete" method="POST" class="d-inline"
+                  onsubmit="return confirm('Deck verwijderen?')">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
             </tr>
           <% }) %>
         <% } else { %>
           <tr>
-            <td colspan="4" class="text-center text-muted py-4">Geen decks gevonden</td>
+            <td colspan="5" class="text-center text-muted py-4">Geen decks gevonden</td>
           </tr>
         <% } %>
       </tbody>

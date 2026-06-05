@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+
+<div class="row mb-4">
+  <div class="col">
+    <h1 class="fw-bold"><%= title %></h1>
+  </div>
+  <div class="col-auto">
+    <a href="/decks" class="btn btn-outline-light">
+      <i class="bi bi-arrow-left"></i> Terug
+    </a>
+  </div>
+</div>
+
+<div class="card p-4" style="max-width: 500px;">
+  <form action="<%= deck ? '/decks/' + deck.id + '/update' : '/decks' %>" method="POST">
+
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="mb-3">
+      <label class="form-label">Naam deck</label>
+      <input type="text" name="name"
+        class="form-control bg-dark text-light border-secondary"
+        value="<%= deck ? deck.name : '' %>"
+        placeholder="Bijv. Deck A" required>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label">Vlucht</label>
+      <select name="flight_id" class="form-select bg-dark text-light border-secondary" required>
+        <option value="">— Selecteer een vlucht —</option>
+        <% flights.forEach(flight => { %>
+          <option value="<%= flight.id %>"
+            <%= deck && deck.flight_id === flight.id ? 'selected' : '' %>>
+            <%= flight.name %> (<%= flight.origin %> → <%= flight.destination %>)
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary px-4">
+      <i class="bi bi-check-lg"></i> Opslaan
+    </button>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,8 +1,11 @@
 import { Router, Request, Response } from "express";
 import sql from "../services/db";
 import { getFlightById } from "../services/flightService";
+import { verifyCSRF } from "../middleware";
 
 const router = Router();
+
+const VALID_STATUSES = ["available", "reserved", "unavailable"];
 
 router.get("/:flightId", async (req: Request, res: Response) => {
   try {
@@ -32,11 +35,16 @@ router.get("/:flightId", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/:flightId/update-status", async (req: Request, res: Response) => {
+router.post("/:flightId/update-status", verifyCSRF, async (req: Request, res: Response) => {
   try {
     const flightId = parseInt(req.params.flightId as string);
     const seatId = parseInt(req.body.seatId);
     const status = req.body.status as string;
+
+    if (!VALID_STATUSES.includes(status)) {
+      res.status(400).send("Ongeldige status");
+      return;
+    }
 
     await sql`
       UPDATE seats SET status = ${status} WHERE id = ${seatId}
