@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+
+<div class="row mb-4">
+  <div class="col">
+    <h1 class="fw-bold"><%= title %></h1>
+  </div>
+  <div class="col-auto">
+    <a href="/flights" class="btn btn-outline-light">
+      <i class="bi bi-arrow-left"></i> Terug
+    </a>
+  </div>
+</div>
+
+<div class="card p-4" style="max-width: 700px;">
+  <form action="<%= flight ? '/flights/' + flight.id + '/update' : '/flights' %>" 
+        method="POST" enctype="multipart/form-data">
+    
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="mb-3">
+      <label class="form-label">Naam vlucht</label>
+      <input type="text" name="name" class="form-control bg-dark text-light border-secondary"
+        value="<%= flight ? flight.name : '' %>" required>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Vertrek van</label>
+        <input type="text" name="origin" class="form-control bg-dark text-light border-secondary"
+          value="<%= flight ? flight.origin : '' %>" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Bestemming</label>
+        <input type="text" name="destination" class="form-control bg-dark text-light border-secondary"
+          value="<%= flight ? flight.destination : '' %>" required>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Datum</label>
+        <input type="date" name="departure_date" class="form-control bg-dark text-light border-secondary"
+          value="<%= flight ? flight.departure_date : '' %>" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Vertrektijd</label>
+        <input type="time" name="departure_time" class="form-control bg-dark text-light border-secondary"
+          value="<%= flight ? flight.departure_time : '' %>" required>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Prijs per stoel (€)</label>
+      <input type="number" name="price_per_seat" class="form-control bg-dark text-light border-secondary"
+        value="<%= flight ? flight.price_per_seat : '' %>" step="0.01" required>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label">Afbeelding</label>
+      <% if (flight && flight.image) { %>
+        <div class="mb-2">
+          <img src="/uploads/<%= flight.image %>" height="80" style="border-radius:8px;">
+          <small class="text-muted ms-2">Huidige afbeelding</small>
+        </div>
+      <% } %>
+      <input type="file" name="image" class="form-control bg-dark text-light border-secondary" accept="image/*">
+    </div>
+
+    <button type="submit" class="btn btn-primary px-4">
+      <i class="bi bi-check-lg"></i> Opslaan
+    </button>
+  </form>
+</div>
+
+<%- include('partials/footer') %> 

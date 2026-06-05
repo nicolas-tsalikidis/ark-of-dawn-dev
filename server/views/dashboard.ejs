@@ -1,0 +1,63 @@
+<%- include('partials/header') %>
+
+<div class="row mb-4">
+  <div class="col-12">
+    <h1 class="fw-bold">
+    Dashboard
+    </h1>
+    <p class="text-muted">Welkom in de Ark of Dawn backoffice</p>
+  </div>
+</div>
+
+
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="stat-card text-center">
+      <div style="font-size:2.5rem;">Boekingen vandaag</div>
+      <h2 class="fw-bold text-primary mt-2"><%= todayCount %></h2>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card text-center">
+      <div style="font-size:2.5rem;">Totaal boekingen</div>
+      <h2 class="fw-bold text-success mt-2"><%= totalBookings %></h2>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card text-center">
+      <div style="font-size:2.5rem;">Totale omzet</div>
+      <h2 class="fw-bold text-warning mt-2">€<%= totalRevenue.toLocaleString('nl-BE') %></h2>
+    </div>
+  </div>
+</div>
+
+
+<div class="row">
+  <div class="col-12">
+    <div class="card p-4">
+      <h4 class="mb-4">Boekingen per maand</h4>
+      <% if (Object.keys(bookingsPerMonth).length === 0) { %>
+        <p class="text-muted">Nog geen boekingen beschikbaar.</p>
+      <% } else { %>
+        <table class="table table-dark table-striped">
+          <thead>
+            <tr>
+              <th>Maand</th>
+              <th>Aantal boekingen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% Object.entries(bookingsPerMonth).forEach(([month, count]) => { %>
+              <tr>
+                <td><%= month %></td>
+                <td><%= count %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

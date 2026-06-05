@@ -1,0 +1,87 @@
+<%- include('partials/header') %>
+
+<div class="row mb-4">
+  <div class="col">
+    <h1 class="fw-bold">Boeking #<%= booking.id %></h1>
+  </div>
+  <div class="col-auto">
+    <a href="/bookings" class="btn btn-outline-light">
+      <i class="bi bi-arrow-left"></i> Terug
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <!-- Klantgegevens -->
+  <div class="col-md-6">
+    <div class="card p-4 h-100">
+      <h5 class="mb-3">Klantgegevens</h5>
+      <table class="table table-dark mb-0">
+        <tr>
+          <td class="text-muted">Naam</td>
+          <td><strong><%= booking.first_name %> <%= booking.last_name %></strong></td>
+        </tr>
+        <tr>
+          <td class="text-muted">Email</td>
+          <td><%= booking.email %></td>
+        </tr>
+        <tr>
+          <td class="text-muted">Boekingsdatum</td>
+          <td><%= new Date(booking.booking_date).toLocaleDateString('nl-BE') %></td>
+        </tr>
+        <tr>
+          <td class="text-muted">Totaalbedrag</td>
+          <td class="text-warning fw-bold fs-5">€<%= Number(booking.total_amount).toLocaleString('nl-BE') %></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Vluchtgegevens -->
+  <div class="col-md-6">
+    <div class="card p-4 h-100">
+      <h5 class="mb-3">Vluchtgegevens</h5>
+      <table class="table table-dark mb-0">
+        <tr>
+          <td class="text-muted">Vlucht</td>
+          <td><strong><%= booking.flight_name %></strong></td>
+        </tr>
+        <tr>
+          <td class="text-muted">Route</td>
+          <td><%= booking.origin %> → <%= booking.destination %></td>
+        </tr>
+        <tr>
+          <td class="text-muted">Datum</td>
+          <td><%= booking.departure_date %></td>
+        </tr>
+        <tr>
+          <td class="text-muted">Vertrektijd</td>
+          <td><%= booking.departure_time %></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Gereserveerde stoelen -->
+  <div class="col-12">
+    <div class="card p-4">
+      <h5 class="mb-3">Gereserveerde stoelen</h5>
+      <% if (bookedSeats && bookedSeats.length > 0) { %>
+        <div class="d-flex flex-wrap gap-2">
+          <% bookedSeats.forEach(bs => { %>
+            <div class="seat reserved" style="width:60px; height:60px; font-size:0.8rem; flex-direction:column; display:inline-flex; align-items:center; justify-content:center;">
+              <div><%= bs.seat_number %></div>
+              <div style="font-size:0.65rem; opacity:0.8;"><%= bs.deck_name %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="text-muted">Geen stoelen gekoppeld aan deze boeking.</p>
+      <% } %>
+    </div>
+  </div>
+
+</div>
+
+<%- include('partials/footer') %>

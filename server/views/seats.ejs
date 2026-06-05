@@ -1,0 +1,131 @@
+<%- include('partials/header') %>
+
+<div class="row mb-4">
+  <div class="col">
+    <h1 class="fw-bold">Zaalplan — <%= flight.name %></h1>
+    <p class="text-muted"><%= flight.origin %> → <%= flight.destination %> | <%= flight.departure_time %></p>
+  </div>
+  <div class="col-auto">
+    <a href="/flights" class="btn btn-outline-light">
+      <i class="bi bi-arrow-left"></i> Terug
+    </a>
+  </div>
+</div>
+
+<!-- Legenda -->
+<div class="d-flex gap-3 mb-4">
+  <span><span class="seat available" style="width:20px;height:20px;display:inline-block;border-radius:4px;"></span> Beschikbaar</span>
+  <span><span class="seat reserved" style="width:20px;height:20px;display:inline-block;border-radius:4px;"></span> Gereserveerd</span>
+  <span><span class="seat unavailable" style="width:20px;height:20px;display:inline-block;border-radius:4px;"></span> Niet beschikbaar</span>
+</div>
+
+<!-- Deck A -->
+<div class="card p-4 mb-4">
+  <h4 class="mb-3">Deck A</h4>
+  <div class="d-flex flex-wrap gap-2">
+    <% deckA.forEach(seat => { %>
+      <div class="text-center">
+        <button class="seat <%= seat.status %>" 
+          data-seat-id="<%= seat.id %>"
+          data-flight-id="<%= flight.id %>"
+          data-status="<%= seat.status %>"
+          onclick="changeSeatStatus(this)">
+          <%= seat.seat_number %>
+        </button>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<!-- Deck B -->
+<div class="card p-4 mb-4">
+  <h4 class="mb-3">Deck B</h4>
+  <div class="d-flex flex-wrap gap-2">
+    <% deckB.forEach(seat => { %>
+      <div class="text-center">
+        <button class="seat <%= seat.status %>"
+          data-seat-id="<%= seat.id %>"
+          data-flight-id="<%= flight.id %>"
+          data-status="<%= seat.status %>"
+          onclick="changeSeatStatus(this)">
+          <%= seat.seat_number %>
+        </button>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<!-- Statistieken -->
+<div class="card p-4">
+  <h5>Bezetting</h5>
+  <% 
+    const allSeats = [...deckA, ...deckB];
+    const available = allSeats.filter(s => s.status === 'available').length;
+    const reserved = allSeats.filter(s => s.status === 'reserved').length;
+    const unavailable = allSeats.filter(s => s.status === 'unavailable').length;
+  %>
+  <div class="row text-center mt-2">
+    <div class="col">
+      <div class="fw-bold text-success fs-4"><%= available %></div>
+      <small class="text-muted">Beschikbaar</small>
+    </div>
+    <div class="col">
+      <div class="fw-bold text-danger fs-4"><%= reserved %></div>
+      <small class="text-muted">Gereserveerd</small>
+    </div>
+    <div class="col">
+      <div class="fw-bold text-secondary fs-4"><%= unavailable %></div>
+      <small class="text-muted">Niet beschikbaar</small>
+    </div>
+    <div class="col">
+      <div class="fw-bold text-warning fs-4"><%= allSeats.length %></div>
+      <small class="text-muted">Totaal</small>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript voor stoel status wijzigen -->
+<script>
+function changeSeatStatus(btn) {
+  const seatId = btn.dataset.seatId;
+  const flightId = btn.dataset.flightId;
+  const currentStatus = btn.dataset.status;
+  
+  // Cyclus: available → reserved → unavailable → available
+  const statusCycle = {
+    'available': 'reserved',
+    'reserved': 'unavailable', 
+    'unavailable': 'available'
+  };
+  
+  const newStatus = statusCycle[currentStatus];
+  
+  // Formulier dynamisch aanmaken en submitten
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = `/seats/${flightId}/update-status`;
+
+  const csrfInput = document.createElement('input');
+  csrfInput.type = 'hidden';
+  csrfInput.name = '_csrf';
+  csrfInput.value = '<%= csrfToken %>';
+  form.appendChild(csrfInput);
+  
+  const seatInput = document.createElement('input');
+  seatInput.type = 'hidden';
+  seatInput.name = 'seatId';
+  seatInput.value = seatId;
+  
+  const statusInput = document.createElement('input');
+  statusInput.type = 'hidden';
+  statusInput.name = 'status';
+  statusInput.value = newStatus;
+  
+  form.appendChild(seatInput);
+  form.appendChild(statusInput);
+  document.body.appendChild(form);
+  form.submit();
+}
+</script>
+
+<%- include('partials/footer') %>
